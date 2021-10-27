@@ -1,6 +1,6 @@
 Para efectos de este proyecto es necesario desarrollar dos aplicaciones independientes, con el fin de poner en práctica los conocimientos programáticos relacionados con conceptos como estructuras de datos, algoritmos genéticos y bactracking.
 
-### Image Recovery:
+### Image Recovery
 En el caso de la aplicación “Image Recovery” es necesario desarrollar una aplicación capaz de reconstruir la sección faltante de una imagen seleccionada por el usuario, aplicando los conceptos y procedimientos pertinentes al desarrollo de algoritmos genéticos.
 De este modo, es necesario poder visualizar las distintas generaciones que estos algoritmos genéticos generen, con el fin de ver la evolución de la solución, desde la primera depuración (cuando se crea la primera generación y falta una sección completa de la imagen), hasta la última depuración (cuando la última generación da origen a la imagen completamente restaurada).
 
