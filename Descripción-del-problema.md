@@ -1,4 +1,4 @@
-Para efectos de este proyecto es necesario desarrollar dos aplicaciones independientes, con el fin de poner en práctica los conocimientos programáticos relacionados con conceptos como estructuras de datos, algoritmos genéticos y bactracking.
+Para efectos de este proyecto es necesario desarrollar dos aplicaciones independientes, con el fin de poner en práctica los conocimientos proramativos relacionados con conceptos como estructuras de datos, algoritmos genéticos y bactracking.
 
 ***
 
