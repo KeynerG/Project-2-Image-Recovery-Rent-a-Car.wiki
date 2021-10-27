@@ -1,17 +1,107 @@
 ***
 
-## Image Recovery
+# Image Recovery
 
 ***
 
-## Rent a Car
+# Rent a Car
 
-### Backtracking
-Se desarrolló un algoritmo recursivo que calcula la ruta más corta entre dos ciudades o nodos utilizando la metodología de backtracking:
-Inicialmente la función comienza con un nodo de origen y un nodo de destino determinados por el usuario, de este modo, en cada una de las depuraciones (llamadas recursivas) el algoritmo se encarga de "activar" todas aquellas conexiones que se relacionen con el nodo de origen y posteriormente determina la conexión más útil (conexión que requiera una menor capacidad de tanque), la inserta de un modo especial en una lista de posibles rutas y se avanza hacia el nodo con el que esta conexión conecta. Finalmente la función se vuelve a invocar a sí misma, conservando el nodo de destino final, pero modificando el nodo de origen, por lo tanto el caso base para romper la recursividad del algoritmo es aquel donde, tanto el nodo de origen como el de destino sean iguales, en ese momento el algoritmo posee una ruta en la lista de posibles rutas que posee un punto de origen y un punto de destino que coinciden con los solicitados por el usuario.
-De esta forma se logra un algoritmo que demuestra un progreso paulatino y que determina una posible ruta final priorizando las conexiones que posean la menor capacidad posible.
+## Generación del grafo dinámico
+> ### Generación del grafo dinámico
+> Para la generación de un grafo de _n_ vértices y conexiones aleatorias se utilizó un algoritmo que sigue el siguiente proceso:
+> En primera instancia se agregan al grafo la cantidad de vértices establecidos por el usuario, una vez hecho esto es necesario realizar las conexiones aleatorias pertinentes, para eso se recorre la lista de vértices y para cada uno de sus elementos se sigue el siguiente proceso:
 
-**Algoritmo:**
+
+> 1. Se establece la cantidad de conexiones que este elemento tendrá.
+> 2. Se determina aleatoriamente el nodo hacia el que se hará cada conexión.
+> 3. Se genera un peso aleatorio para esa conexión
+> 4. Se inserta la conexión instanciada en la lista de conexiones.
+
+
+> Una vez que este proceso termina únicamente se procede a eliminar las conexiones repetidas.
+
+```c++
+void Graph::generateGraphOf(int nodes, QProgressBar *progress) {
+    this->vertexList.clearList();
+    this->edgesList.clearList();
+
+    progress->setValue(0);
+
+    for (int i = 0; i < nodes; i++) {
+        addVertex("City " + to_string(this->vertexList.len + 1));
+    }
+
+    progress->setValue(10);
+
+    for (int i = 1; i < this->vertexList.len + 1; i++) {
+
+        progress->setValue(i * 100 / this->vertexList.len);
+
+        // Generates a random number for the individual vertex connections
+        srand(time(0));
+        int vertexConnections;
+        if (nodes == 4) {
+            vertexConnections = (rand() % 3) + 1;
+        } else {
+            vertexConnections = (rand() % 4) + 1;
+        }
+
+        for (int j = 0; j < vertexConnections; j++) {
+
+            // Generates a random number to select the vertex to connect
+            srand(time(0));
+            int vertexToConnect = (rand() % (this->vertexList.len)) + 1;
+
+            // Generates a random number for the edge weight
+            srand(time(0));
+            int randomizedWeight = (rand() % 90) + 10;
+
+            if (vertexToConnect != i and !checkEdgeExistence(i, vertexToConnect)) {
+                if (this->edgesList.head == nullptr) {
+                    addEdge(i, vertexToConnect, randomizedWeight);
+                } else if (vertexToConnect != stoi(this->edgesList.tail->getData().getDestiny().getId()) or
+                           randomizedWeight != this->edgesList.tail->getData().getWeight()) {
+                    addEdge(i, vertexToConnect, randomizedWeight);
+                } else {
+                    j--;
+                }
+            } else {
+                j--;
+            }
+        }
+    }
+
+    //Optimizes edges, deleting duplicates (inverted)
+    SimpleNode<Edge> *current = edgesList.head;
+    while (current != edgesList.tail) {
+        SimpleNode<Edge> *nextOnes = current->getNext();
+        while (nextOnes != nullptr) {
+            if ((current->getData().getOrigin().getId() == nextOnes->getData().getOrigin().getId() and
+                 current->getData().getDestiny().getId() == nextOnes->getData().getDestiny().getId()) or
+                (current->getData().getOrigin().getId() == nextOnes->getData().getDestiny().getId() and
+                 current->getData().getDestiny().getId() == nextOnes->getData().getOrigin().getId())) {
+                edgesList.deleteNode(nextOnes);
+            }
+            nextOnes = nextOnes->getNext();
+        }
+        current = current->getNext();
+    }
+
+    progress->setValue(100);
+}
+```
+
+> Puede encontrar el algoritmo en la clase [Graph.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/Rent_A_Car/DataStructures/Graph/Graph.cpp) en la sección de código del repositorio.
+
+## Backtracking
+
+> ### Backtracking
+> Se desarrolló un algoritmo recursivo que calcula la ruta más corta entre dos ciudades o nodos utilizando la metodología de backtracking:
+> Inicialmente la función comienza con un nodo de origen y un nodo de destino determinados por el usuario, de este modo, en cada una de las depuraciones (llamadas recursivas) el algoritmo se encarga de "activar" todas aquellas conexiones que se relacionen con el nodo de origen y posteriormente determina la conexión más útil (conexión que requiera una menor capacidad de tanque), la inserta de un modo especial en una 
+lista de posibles rutas y se avanza hacia el nodo con el que esta conexión conecta. Finalmente la función se vuelve a invocar a sí misma, conservando el nodo de destino final, pero modificando el nodo de origen, por lo tanto el caso base para romper la recursividad del algoritmo es aquel donde, tanto el nodo de origen como el de destino sean iguales, en ese momento el algoritmo posee una ruta en la lista de posibles rutas que posee un punto de origen y un punto de destino que coinciden con los solicitados por el usuario.
+> De esta forma se logra un algoritmo que demuestra un progreso paulatino y que determina una posible ruta final priorizando las conexiones que posean la menor capacidad posible.
+
+> **Algoritmo:**
 
 ```c++
 void Graph::calculateBestRouteRecursive(int originId, int destinyId) {
@@ -123,5 +213,6 @@ void Graph::calculateBestRouteRecursive(int originId, int destinyId) {
 
 }
 ```
-Puede encontrar el algoritmo en la clase [Graph.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/Rent_A_Car/DataStructures/Graph/Graph.cpp) en la sección de código del repositorio.
+> Puede encontrar el algoritmo en la clase [Graph.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/Rent_A_Car/DataStructures/Graph/Graph.cpp) en la sección de código del repositorio.
+
 ***
