@@ -1,6 +1,37 @@
 ***
 
 # Image Recovery
+Nota: Para el Image Recovery decidimos emplear la opción número 2 de las 3 opciones indicadas en la especificación, esta opción es en la que el programa elimina una sección de la imagen y luego la recupera.
+
+## Creación del espacio vacío
+
+> Para esta herramienta del programa optamos por hacer una interfaz amigable con el usuario que le permitiera definir dónde emipeza y dónde terminaría el espacio vacío en la imagen, al definir estos dos puntos, inicial y final, se empieza a recorrer la imagen en esta sección. Para aspectos del Algortimo Genético guardamos una referencia del bloque a eliminar para poder comparar la referencia con los individuos generados en el Fitness. Una vez se empieza a recorrer la imagen en esta sección se avanza pixel por pixel, guardando este pixel tipo QRgb en un QVector que será nuestra referencia, una vez guardado el pixel en el vector se procede a quitarle el color a este pixel para que nos muestre un espacio vacío en la interfaz, a la vez que hace esto la función crea un QMap con los colores presentes en la imagen y la cantidad de los mismos para la creación de la población inicial.
+
+## Algoritmo Genético
+
+> Este algorimo cuenta con una serie de pasos para poder llegar al mejor resultado de recuperar el espacio faltante en la imagen, esta serie de pasos se describen a continuación:
+
+> 1. Creación inicial de individuos:
+>
+>     Para esta creación inicial de individuos se utiliza el QMap creado en el algoritmo anterior, y generamos un QVector con 
+>
+> 2. Selección:
+>
+>
+>
+> 3. Reproducción:
+>
+>
+>
+> 4. Mutación e Inversión:
+>
+>
+>
+> 5. Creación de nueva generación:
+>
+>
+>
+
 
 ***
 
