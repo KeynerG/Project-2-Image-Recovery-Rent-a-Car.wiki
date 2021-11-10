@@ -28,11 +28,11 @@
 > ### Lista simple
 > Se implementó una lista simplemente enlazada con el fin de facilitar el manejo de datos a la hora de implementar el grafo y guardar información importante para el correcto funcionamiento del algoritmo genético. Además, esta lista simplemente enlazada es genérica, esto con el objetivo de aumentar su flexibilidad y que pudiera ser utilizada en diversas secciones del código sin tener problemas referentes a tipos de datos.
 
-> Puede encontrar la clase [SimpleList.h]() en la sección de código del repositorio.
+> Puede encontrar la clase [SimpleList.h](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/DataStructures/SimpleList/SimpleList.h) en la sección de código del repositorio.
 
 > ### Nodo simple
 > La lista simplemente enlazada utiliza otra estructura de datos que funciona a modo de nodo simple, el cual posee una estructura básica de un nodo simple. Asimismo, el nodo simple también es una estructura genérica.
 
-> Puede encontrar la clase [SimpleNode.h]() en la sección de código del repositorio.
+> Puede encontrar la clase [SimpleNode.h](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/DataStructures/SimpleList/SimpleNode.h) en la sección de código del repositorio.
 
 ***
