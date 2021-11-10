@@ -20,7 +20,7 @@ II - 2021
 - [Valerie M. Hernández Fernández](https://github.com/valeriehernandez-7) - 2020010829
 
 ## Rent A Car
-![RAC]()
+![RAC](http://i.stack.imgur.com/e8nZC.gif)
 
 ### Autores
 - [Jose A. Rodríguez Rojas](https://github.com/JoseAndres216) - 2019279722
