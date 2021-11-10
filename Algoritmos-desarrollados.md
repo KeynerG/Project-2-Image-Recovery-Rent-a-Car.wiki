@@ -37,193 +37,30 @@ Para recuperar el espacio faltante en la imagen debemos llegar al mejor resultad
 
 ### Creación inicial de individuos y bucle principal:
 
-Este es el método que llamamos al empezar el algoritmo y dentro de este hay un bucle que se repite hasta 
+Este es el método que llamamos al empezar el algoritmo y dentro de este hay un bucle donde llamamos a los otros métodos que se repite hasta poder encontrar la solución.
 Para la creación inicial de individuos se crea un ciclo, dentro de este se generan 10 QVector iguales al reference en un ciclo anidado se le realiza un swap aleatorio a todas las posiciones de manera que quede con una distribución totalmente aleatoria, estos individuos
-
-```c++
-void Genetic::geneticAlgorithm(QProgressBar *progressBar) {
-    while (!frameCompleted) { // create generations
-        generationID++; // increases the generationID counter to assign the current value to the current generation.
-        DataManager::getInstance()->setGenerationsAmount(DataManager::getInstance()->getGenerationsAmount() + 1); // increases the generation amount at Data Manager class
-        if (generationID == 1) { //first generation - random
-            Population initialPopulation;
-            for (int c = 0; c < 10; ++c) { // population of 10 chromosomes (ID: 0-9)
-                QVector<QRgb> chromosomeFrame = DataManager::getInstance()->getReference(); /**< Chromosome frame. */
-                for (int g = 0; g < chromosomeFrame.size(); ++g) {
-                    int genSwap = rand() % chromosomeFrame.size();
-                    chromosomeFrame.swapItemsAt(g, genSwap); // exchanges the QRgb at index position g with the QRgb at index position genSwap
-                }
-                Chromosome generationChromosome(c, chromosomeFrame); /**< Chromosome with ID c, randomly generated frame and a score fitness of 0 (default). */
-                initialPopulation.chromosomeList.append(generationChromosome); // adds the new chromosome to population
-            }
-            population = initialPopulation;
-        } else {
-            selection(population);
-            mutation(population);
-        }
-        fitness(population);
-        checkProgress(generationID);
-        // update app progress bar
-        progress = population.chromosomeList[population.fitChromosome].fitness;
-        if (progressBar->value() < progress) {
-            progressBar->setValue(progress);
-        }
-    }
-}
-```
 
 ### Fitness:
 
-
-
-```c++
-void Genetic::fitness(Population &generation) {
-    int bestChromosome = 0;
-    for (int i = 0; i < 10; ++i) {
-        accuracyMeter(generation.chromosomeList[i]);
-        if (generation.chromosomeList[bestChromosome].fitness < generation.chromosomeList[i].fitness) {
-            bestChromosome = i;
-        }
-    }
-    generation.fitChromosome = bestChromosome;
-}
-```
+La función de fitness es llamada cada vez que se crea una nueva generación, ya sea la primera o las siguientes generaciones y este calcula el porcentaje de  similitud que tiene el individuo creado con el reference para cada individuo de la última generación creada.
 
 ### Selección:
 
-
-
-```c++
-void Genetic::selection(Population &generation) {
-    int parentA = generation.fitChromosome;
-    int parentB = 0;
-    if (parentA == 0) {
-        parentB = 1;
-    }
-    for (int c = 0; c < 10; ++c) {
-        if (parentA != c && generation.chromosomeList[parentB].fitness < generation.chromosomeList[c].fitness) {
-            parentB = c;
-        }
-    }
-    crossover(generation.chromosomeList[parentA], generation.chromosomeList[parentB]);
-}
-```
+En este método se toma la última generación creada y se seleccionan a los dos individuos con el mayor fitness para enviarlos a la función de reproducción(). 
 
 ### Reproducción:
 
-
-
-```c++
-void Genetic::crossover(const Chromosome &parentA, const Chromosome &parentB) {
-    int referenceSize = parentA.frame.size();
-    int half = referenceSize / 2;
-    int third = referenceSize / 3;
-    int quarter = referenceSize / 4;
-    int eighth = referenceSize / 8;
-    Population crossPopulation;
-    QVector<QRgb> childFrame;
-    for (int i = 0; i < 10; ++i) {
-        childFrame.clear();
-        switch (i) {
-            case 0:
-                childFrame.append(parentA.frame.sliced(0, half));
-                childFrame.append(parentB.frame.sliced(half));
-                break;
-            case 1:
-                childFrame.append(parentB.frame.sliced(0, half));
-                childFrame.append(parentA.frame.sliced(half));
-                break;
-            case 2:
-                childFrame.append(parentA.frame.sliced(0, third));
-                childFrame.append(parentB.frame.sliced(third));
-                break;
-            case 3:
-                childFrame.append(parentB.frame.sliced(0, third));
-                childFrame.append(parentA.frame.sliced(third));
-                break;
-            case 4:
-                childFrame.append(parentA.frame.sliced(0, third * 2));
-                childFrame.append(parentB.frame.sliced(third * 2));
-                break;
-            case 5:
-                childFrame.append(parentB.frame.sliced(0, third * 2));
-                childFrame.append(parentA.frame.sliced(third * 2));
-                break;
-            case 6:
-                childFrame.append(parentA.frame.sliced(0, quarter));
-                childFrame.append(parentB.frame.sliced(quarter, quarter));
-                childFrame.append(parentA.frame.sliced(half, quarter));
-                childFrame.append(parentB.frame.sliced(quarter * 3));
-                break;
-            case 7:
-                childFrame.append(parentB.frame.sliced(0, quarter));
-                childFrame.append(parentA.frame.sliced(quarter, quarter));
-                childFrame.append(parentB.frame.sliced(half, quarter));
-                childFrame.append(parentA.frame.sliced(quarter * 3));
-                break;
-            case 8:
-                childFrame.append(parentA.frame.sliced(0, eighth));
-                childFrame.append(parentB.frame.sliced(eighth, eighth));
-                childFrame.append(parentA.frame.sliced(quarter, eighth));
-                childFrame.append(parentB.frame.sliced(eighth * 3, eighth));
-                childFrame.append(parentA.frame.sliced(half, eighth));
-                childFrame.append(parentB.frame.sliced(eighth * 5, eighth));
-                childFrame.append(parentA.frame.sliced(quarter * 3, eighth));
-                childFrame.append(parentB.frame.sliced(eighth * 7));
-                break;
-            case 9:
-                childFrame.append(parentB.frame.sliced(0, eighth));
-                childFrame.append(parentA.frame.sliced(eighth, eighth));
-                childFrame.append(parentB.frame.sliced(quarter, eighth));
-                childFrame.append(parentA.frame.sliced(eighth * 3, eighth));
-                childFrame.append(parentB.frame.sliced(half, eighth));
-                childFrame.append(parentA.frame.sliced(eighth * 5, eighth));
-                childFrame.append(parentB.frame.sliced(quarter * 3, eighth));
-                childFrame.append(parentA.frame.sliced(eighth * 7));
-                break;
-            default:
-                qDebug() << "ERROR: Child identifier out of range.";
-        }
-        Chromosome child(i, childFrame);
-        crossPopulation.chromosomeList.append(child);
-    }
-    population = crossPopulation;
-}
-```
+Una vez la seleción() retornó a los dos individuos con mejor fitness, este empieza a aplicar una serie de "cortes" a los dos padres seleccionados para hacer 10 nuevos hijos a partir de los trozos cortados de los padres, de manera que los 10 hijos sean una mezcla de los dos padres en diferentes proporciones.
 
 ### Mutación:
 
+métodoDeMutación.
 
+Una vez se hace la creación inicial se le aplica fitness() para conocer cual fué el mejor individuo, una vez hecho esto se busca si la solución está o no (lo más probable es que no esté ya que están hechos de manera aleatoria), si la solución no está se llama a selección(), cuando seleccione los dos individuos este llama a reproducción(), este crea 10 nuevos individuos y luego se llama a mutación(), este muta a estos individuos descartando los peores genes y se vuelve a llamar a fitness() si no se encontró la solución se repite el ciclo a partir de selección() hasta encontrar la solución.
+El ciclo se puede apreciar mejor en el siguiente diagrama de flujo:
 
-```c++
-void Genetic::mutation(Population &generation) {
-    QVector<QRgb> colorPalette = DataManager::getInstance()->getColorPaletteReference();
-    QVector<QRgb> frameSelected;
-    QVector<int> mutationsAmount;
-    QList<int> gensMutated;
-    for (int c = 0; c < generation.chromosomeList.size(); ++c) {
-        mutationDetector(generation.chromosomeList[c]);
-        frameSelected = generation.chromosomeList[c].frame;
-        mutationsAmount = generation.chromosomeList[c].mutations;
-        gensMutated.clear();
-        for (int g = 0; g < mutationsAmount.size(); ++g) {
-            int genSelected = mutationsAmount[g];
-            int colorSelected = rand() % colorPalette.size();
-            if (gensMutated.count(genSelected) == 0) {
-                if (frameSelected[genSelected] != colorPalette[colorSelected]) {
-                    frameSelected[genSelected] = colorPalette[colorSelected];
-                    gensMutated.append(genSelected);
-                } else {
-                    --g;
-                }
-            } else {
-                --g;
-            }
-            generation.chromosomeList[c].frame = frameSelected;
-        }
-    }
-}
-```
+![](https://cdn.discordapp.com/attachments/899795917249593354/908081569913241640/varios.png)
+
 
 Puede encontrar el algoritmo en la clase [genetic.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/algorithm/genetic.cpp) en la sección de código del repositorio.
 
