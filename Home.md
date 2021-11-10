@@ -13,7 +13,7 @@
 II - 2021
 
 ## Image Recovery
-![IR](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Image-Recovery/docs/Image-Recovery-DEMO.gif)
+![ImageRecoveryDemo](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/docs/Image-Recovery-DEMO.gif)
 
 ### Autores
 - [Keyner S. Gómez Pana](https://github.com/KeynerG) - 2018250637
