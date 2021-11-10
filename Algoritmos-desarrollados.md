@@ -5,36 +5,227 @@ Nota: Para el Image Recovery decidimos emplear la opción número 2 de las 3 opc
 
 ## Creación del espacio vacío
 
-> Para esta herramienta del programa optamos por hacer una interfaz amigable con el usuario que le permitiera definir dónde emipeza y dónde terminaría el espacio vacío en la imagen, al definir estos dos puntos, inicial y final, se empieza a recorrer la imagen en esta sección. Para aspectos del Algortimo Genético guardamos una referencia del bloque a eliminar para poder comparar la referencia con los individuos generados en el Fitness. Una vez se empieza a recorrer la imagen en esta sección se avanza pixel por pixel, guardando este pixel tipo QRgb en un QVector que será nuestra referencia, una vez guardado el pixel en el vector se procede a quitarle el color a este pixel para que nos muestre un espacio vacío en la interfaz, a la vez que hace esto la función crea un QMap con los colores presentes en la imagen y la cantidad de los mismos para la creación de la población inicial.
+Para esta herramienta del programa optamos por hacer una interfaz amigable con el usuario que le permitiera definir dónde emipeza y dónde terminaría el espacio vacío en la imagen, al definir estos dos puntos, inicial y final, se empieza a recorrer la imagen en esta sección. Para aspectos del Algortimo Genético guardamos una referencia del bloque a eliminar para poder comparar la referencia con los individuos generados en el Fitness. Una vez se empieza a recorrer la imagen en esta sección se avanza pixel por pixel, guardando este pixel tipo QRgb en un QVector que será nuestra referencia, una vez guardado el pixel en el vector se procede a quitarle el color a este pixel para que nos muestre un espacio vacío en la interfaz, a la vez que hace esto la función crea un QList con los colores presentes en la imagen.
 
-> Puede encontrar el algoritmo en la clase [mainscreen.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Image-Recovery/Image-Recovery/Image-Recovery/src/ui/mainscreen.cpp) en la sección de código del repositorio.
+```c++
+void MainScreen::imageProcessing(QPoint topLeftCorner, QPoint bottomRightCorner) {
+    ui->imageProgressBar->setMinimum(topLeftCorner.y());
+    ui->imageProgressBar->setMaximum(bottomRightCorner.y());
+    userImage = new QImage(userImagePath);
+    for (int y = topLeftCorner.y(); y < bottomRightCorner.y(); ++y) {
+        QRgb *line = reinterpret_cast<QRgb *>(userImage->scanLine(y));
+        for (int x = topLeftCorner.x(); x < bottomRightCorner.x(); ++x) {
+            QRgb &rgb = line[x];
+            geneticReference.append(rgb);
+            if (!colorPalette.contains(rgb)) {
+                colorPalette.append(rgb);
+            }
+            rgb = qRgba(qRed(0), qGreen(0), qBlue(0), qAlpha(0));
+        }
+        ui->userImageSelect->setPixmap(QPixmap::fromImage(*userImage).scaled(ui->userImageSelect->size(), 
+                                                                             Qt::AspectRatioMode::KeepAspectRatio,Qt::TransformationMode::SmoothTransformation));
+        ui->imageProgressBar->setValue(y + 1);
+    }
+}
+```
+
+Puede encontrar el algoritmo en la clase [mainscreen.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/ui/mainscreen.cpp) en la sección de código del repositorio.
 
 ## Algoritmo Genético
 
-> Este algorimo cuenta con una serie de pasos para poder llegar al mejor resultado de recuperar el espacio faltante en la imagen, esta serie de pasos se describen a continuación:
+Para recuperar el espacio faltante en la imagen debemos llegar al mejor resultado, para eso este algorimo cuenta con una serie de pasos que se describen a continuación:
 
-> 1. Creación inicial de individuos:
->
->     Para esta creación inicial de individuos se utiliza el QMap creado en el algoritmo anterior, y generamos un QVector con 
->
-> 2. Selección:
->
->
->
-> 3. Reproducción:
->
->
->
-> 4. Mutación e Inversión:
->
->
->
-> 5. Creación de nueva generación:
->
->
->
+### Creación inicial de individuos y bucle principal:
 
-> Puede encontrar la clase [genetic.h](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Image-Recovery/Image-Recovery/Image-Recovery/src/algorithm/genetic.h) y la clase [genetic.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Image-Recovery/Image-Recovery/Image-Recovery/src/algorithm/genetic.cpp) en la sección de código del repositorio.
+Este es el método que llamamos al empezar el algoritmo y dentro de este hay un bucle que se repite hasta 
+Para la creación inicial de individuos se crea un ciclo, dentro de este se generan 10 QVector iguales al reference en un ciclo anidado se le realiza un swap aleatorio a todas las posiciones de manera que quede con una distribución totalmente aleatoria, estos individuos
+
+```c++
+void Genetic::geneticAlgorithm(QProgressBar *progressBar) {
+    while (!frameCompleted) { // create generations
+        generationID++; // increases the generationID counter to assign the current value to the current generation.
+        DataManager::getInstance()->setGenerationsAmount(DataManager::getInstance()->getGenerationsAmount() + 1); // increases the generation amount at Data Manager class
+        if (generationID == 1) { //first generation - random
+            Population initialPopulation;
+            for (int c = 0; c < 10; ++c) { // population of 10 chromosomes (ID: 0-9)
+                QVector<QRgb> chromosomeFrame = DataManager::getInstance()->getReference(); /**< Chromosome frame. */
+                for (int g = 0; g < chromosomeFrame.size(); ++g) {
+                    int genSwap = rand() % chromosomeFrame.size();
+                    chromosomeFrame.swapItemsAt(g, genSwap); // exchanges the QRgb at index position g with the QRgb at index position genSwap
+                }
+                Chromosome generationChromosome(c, chromosomeFrame); /**< Chromosome with ID c, randomly generated frame and a score fitness of 0 (default). */
+                initialPopulation.chromosomeList.append(generationChromosome); // adds the new chromosome to population
+            }
+            population = initialPopulation;
+        } else {
+            selection(population);
+            mutation(population);
+        }
+        fitness(population);
+        checkProgress(generationID);
+        // update app progress bar
+        progress = population.chromosomeList[population.fitChromosome].fitness;
+        if (progressBar->value() < progress) {
+            progressBar->setValue(progress);
+        }
+    }
+}
+```
+
+### Fitness:
+
+
+
+```c++
+void Genetic::fitness(Population &generation) {
+    int bestChromosome = 0;
+    for (int i = 0; i < 10; ++i) {
+        accuracyMeter(generation.chromosomeList[i]);
+        if (generation.chromosomeList[bestChromosome].fitness < generation.chromosomeList[i].fitness) {
+            bestChromosome = i;
+        }
+    }
+    generation.fitChromosome = bestChromosome;
+}
+```
+
+### Selección:
+
+
+
+```c++
+void Genetic::selection(Population &generation) {
+    int parentA = generation.fitChromosome;
+    int parentB = 0;
+    if (parentA == 0) {
+        parentB = 1;
+    }
+    for (int c = 0; c < 10; ++c) {
+        if (parentA != c && generation.chromosomeList[parentB].fitness < generation.chromosomeList[c].fitness) {
+            parentB = c;
+        }
+    }
+    crossover(generation.chromosomeList[parentA], generation.chromosomeList[parentB]);
+}
+```
+
+### Reproducción:
+
+
+
+```c++
+void Genetic::crossover(const Chromosome &parentA, const Chromosome &parentB) {
+    int referenceSize = parentA.frame.size();
+    int half = referenceSize / 2;
+    int third = referenceSize / 3;
+    int quarter = referenceSize / 4;
+    int eighth = referenceSize / 8;
+    Population crossPopulation;
+    QVector<QRgb> childFrame;
+    for (int i = 0; i < 10; ++i) {
+        childFrame.clear();
+        switch (i) {
+            case 0:
+                childFrame.append(parentA.frame.sliced(0, half));
+                childFrame.append(parentB.frame.sliced(half));
+                break;
+            case 1:
+                childFrame.append(parentB.frame.sliced(0, half));
+                childFrame.append(parentA.frame.sliced(half));
+                break;
+            case 2:
+                childFrame.append(parentA.frame.sliced(0, third));
+                childFrame.append(parentB.frame.sliced(third));
+                break;
+            case 3:
+                childFrame.append(parentB.frame.sliced(0, third));
+                childFrame.append(parentA.frame.sliced(third));
+                break;
+            case 4:
+                childFrame.append(parentA.frame.sliced(0, third * 2));
+                childFrame.append(parentB.frame.sliced(third * 2));
+                break;
+            case 5:
+                childFrame.append(parentB.frame.sliced(0, third * 2));
+                childFrame.append(parentA.frame.sliced(third * 2));
+                break;
+            case 6:
+                childFrame.append(parentA.frame.sliced(0, quarter));
+                childFrame.append(parentB.frame.sliced(quarter, quarter));
+                childFrame.append(parentA.frame.sliced(half, quarter));
+                childFrame.append(parentB.frame.sliced(quarter * 3));
+                break;
+            case 7:
+                childFrame.append(parentB.frame.sliced(0, quarter));
+                childFrame.append(parentA.frame.sliced(quarter, quarter));
+                childFrame.append(parentB.frame.sliced(half, quarter));
+                childFrame.append(parentA.frame.sliced(quarter * 3));
+                break;
+            case 8:
+                childFrame.append(parentA.frame.sliced(0, eighth));
+                childFrame.append(parentB.frame.sliced(eighth, eighth));
+                childFrame.append(parentA.frame.sliced(quarter, eighth));
+                childFrame.append(parentB.frame.sliced(eighth * 3, eighth));
+                childFrame.append(parentA.frame.sliced(half, eighth));
+                childFrame.append(parentB.frame.sliced(eighth * 5, eighth));
+                childFrame.append(parentA.frame.sliced(quarter * 3, eighth));
+                childFrame.append(parentB.frame.sliced(eighth * 7));
+                break;
+            case 9:
+                childFrame.append(parentB.frame.sliced(0, eighth));
+                childFrame.append(parentA.frame.sliced(eighth, eighth));
+                childFrame.append(parentB.frame.sliced(quarter, eighth));
+                childFrame.append(parentA.frame.sliced(eighth * 3, eighth));
+                childFrame.append(parentB.frame.sliced(half, eighth));
+                childFrame.append(parentA.frame.sliced(eighth * 5, eighth));
+                childFrame.append(parentB.frame.sliced(quarter * 3, eighth));
+                childFrame.append(parentA.frame.sliced(eighth * 7));
+                break;
+            default:
+                qDebug() << "ERROR: Child identifier out of range.";
+        }
+        Chromosome child(i, childFrame);
+        crossPopulation.chromosomeList.append(child);
+    }
+    population = crossPopulation;
+}
+```
+
+### Mutación:
+
+
+
+```c++
+void Genetic::mutation(Population &generation) {
+    QVector<QRgb> colorPalette = DataManager::getInstance()->getColorPaletteReference();
+    QVector<QRgb> frameSelected;
+    QVector<int> mutationsAmount;
+    QList<int> gensMutated;
+    for (int c = 0; c < generation.chromosomeList.size(); ++c) {
+        mutationDetector(generation.chromosomeList[c]);
+        frameSelected = generation.chromosomeList[c].frame;
+        mutationsAmount = generation.chromosomeList[c].mutations;
+        gensMutated.clear();
+        for (int g = 0; g < mutationsAmount.size(); ++g) {
+            int genSelected = mutationsAmount[g];
+            int colorSelected = rand() % colorPalette.size();
+            if (gensMutated.count(genSelected) == 0) {
+                if (frameSelected[genSelected] != colorPalette[colorSelected]) {
+                    frameSelected[genSelected] = colorPalette[colorSelected];
+                    gensMutated.append(genSelected);
+                } else {
+                    --g;
+                }
+            } else {
+                --g;
+            }
+            generation.chromosomeList[c].frame = frameSelected;
+        }
+    }
+}
+```
+
+Puede encontrar el algoritmo en la clase [genetic.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/algorithm/genetic.cpp) en la sección de código del repositorio.
 
 ***
 
