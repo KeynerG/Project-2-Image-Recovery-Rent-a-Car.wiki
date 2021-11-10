@@ -12,8 +12,17 @@
 ### Semestre
 II - 2021
 
-### Estudiantes
+## Image Recovery
+![IR](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Image-Recovery/docs/Image-Recovery-DEMO.gif)
+
+### Autores
 - [Keyner S. Gómez Pana](https://github.com/KeynerG) - 2018250637
 - [Valerie M. Hernández Fernández](https://github.com/valeriehernandez-7) - 2020010829
+
+## Rent A Car
+![RAC]()
+
+### Autores
 - [Jose A. Rodríguez Rojas](https://github.com/JoseAndres216) - 2019279722
 - [Daniel A. Zúñiga Barahona](https://github.com/danyazunigab) - 2019043724
+
