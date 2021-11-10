@@ -126,7 +126,7 @@ void Graph::generateGraphOf(int nodes, QProgressBar *progress) {
 }
 ```
 
-> Puede encontrar el algoritmo en la clase [Graph.cpp](hhttps://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/DataStructures/Graph/Graph.cpp) en la sección de código del repositorio.
+> Puede encontrar el algoritmo en la clase [Graph.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/Rent-A-Car/src/DataStructures/Graph/Graph.cpp) en la sección de código del repositorio.
 
 ## Backtracking
 
