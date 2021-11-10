@@ -13,14 +13,14 @@
 II - 2021
 
 ## Image Recovery
-![ImageRecoveryDemo](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/docs/Image-Recovery-DEMO.gif)
+![ImageRecoveryDEMO](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/docs/Image-Recovery-DEMO.gif)
 
 ### Autores
 - [Keyner S. Gómez Pana](https://github.com/KeynerG) - 2018250637
 - [Valerie M. Hernández Fernández](https://github.com/valeriehernandez-7) - 2020010829
 
 ## Rent A Car
-![RAC](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/docs/Rent-A-Car-DEMO.gif)
+![RentACarDEMO](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/Rent-A-Car/docs/Rent-A-Car-DEMO.gif)
 
 ### Autores
 - [Jose A. Rodríguez Rojas](https://github.com/JoseAndres216) - 2019279722
