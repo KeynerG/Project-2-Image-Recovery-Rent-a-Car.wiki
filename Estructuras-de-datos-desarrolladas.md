@@ -1,10 +1,5 @@
 ***
 
-# Image Recovery
-
-
-***
-
 # Rent a Car
 
 ## Grafo de _n_ vértices y conexiones aleatorias
