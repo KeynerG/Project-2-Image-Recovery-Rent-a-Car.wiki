@@ -1,6 +1,4 @@
-# Welcome to the Project II: Image Recovery & Rent a Car wiki!
-
-### Proyecto - Image Recovery & Rent A Car
+# Image Recovery & Rent A Car
 
 ### Institución
 [Instituto Tecnológico de Costa Rica](https://www.tec.ac.cr/)
