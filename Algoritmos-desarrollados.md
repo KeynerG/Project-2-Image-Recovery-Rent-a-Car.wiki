@@ -1,68 +1,42 @@
 ***
 
-# Image Recovery
-Nota: Para el Image Recovery decidimos emplear la opción número 2 de las 3 opciones indicadas en la especificación, esta opción es en la que el programa elimina una sección de la imagen y luego la recupera.
+# [Image Recovery](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/tree/main/Image-Recovery)
+Nota: Para el Image Recovery decidimos emplear la opción de cargar la imagen completa en la aplicación y que esta permita eliminar un segmento de la imagen.
 
-## Creación del espacio vacío
+## [Eliminación del segmento de la imagen](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/ui/mainscreen.cpp#L58)
 
 Para esta herramienta del programa optamos por hacer una interfaz amigable con el usuario que le permitiera definir dónde emipeza y dónde terminaría el espacio vacío en la imagen, al definir estos dos puntos, inicial y final, se empieza a recorrer la imagen en esta sección. Para aspectos del Algortimo Genético guardamos una referencia del bloque a eliminar para poder comparar la referencia con los individuos generados en el Fitness. Una vez se empieza a recorrer la imagen en esta sección se avanza pixel por pixel, guardando este pixel tipo QRgb en un QVector que será nuestra referencia, una vez guardado el pixel en el vector se procede a quitarle el color a este pixel para que nos muestre un espacio vacío en la interfaz, a la vez que hace esto la función crea un QList con los colores presentes en la imagen.
 
-```c++
-void MainScreen::imageProcessing(QPoint topLeftCorner, QPoint bottomRightCorner) {
-    ui->imageProgressBar->setMinimum(topLeftCorner.y());
-    ui->imageProgressBar->setMaximum(bottomRightCorner.y());
-    userImage = new QImage(userImagePath);
-    for (int y = topLeftCorner.y(); y < bottomRightCorner.y(); ++y) {
-        QRgb *line = reinterpret_cast<QRgb *>(userImage->scanLine(y));
-        for (int x = topLeftCorner.x(); x < bottomRightCorner.x(); ++x) {
-            QRgb &rgb = line[x];
-            geneticReference.append(rgb);
-            if (!colorPalette.contains(rgb)) {
-                colorPalette.append(rgb);
-            }
-            rgb = qRgba(qRed(0), qGreen(0), qBlue(0), qAlpha(0));
-        }
-        ui->userImageSelect->setPixmap(QPixmap::fromImage(*userImage).scaled(ui->userImageSelect->size(), 
-                                                                             Qt::AspectRatioMode::KeepAspectRatio,Qt::TransformationMode::SmoothTransformation));
-        ui->imageProgressBar->setValue(y + 1);
-    }
-}
-```
-
-Puede encontrar el algoritmo en la clase [mainscreen.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/ui/mainscreen.cpp) en la sección de código del repositorio.
-
-## Algoritmo Genético
+## [Algoritmo Genético](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/algorithm/genetic.cpp)
 
 Para recuperar el espacio faltante en la imagen debemos llegar al mejor resultado, para eso este algorimo cuenta con una serie de pasos que se describen a continuación:
 
-### Creación inicial de individuos y bucle principal:
+### [Creación inicial de individuos y bucle principal](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L121)
 
 Este es el método que llamamos al empezar el algoritmo y dentro de este hay un bucle donde llamamos a los otros métodos que se repite hasta poder encontrar la solución.
-Para la creación inicial de individuos se crea un ciclo, dentro de este se generan 10 QVector iguales al reference en un ciclo anidado se le realiza un swap aleatorio a todas las posiciones de manera que quede con una distribución totalmente aleatoria, estos individuos
+Para la creación inicial de individuos se crea un ciclo, dentro de este se generan 10 QVector iguales al reference en un ciclo anidado se le realiza un [swap](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L131) aleatorio a todas las posiciones de manera que quede con una distribución totalmente aleatoria, estos individuos.
 
-### Fitness:
+### [Fitness](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L151)
 
-La función de fitness es llamada cada vez que se crea una nueva generación, ya sea la primera o las siguientes generaciones y este calcula el porcentaje de  similitud que tiene el individuo creado con el reference para cada individuo de la última generación creada.
+La función de [fitness](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L151) es llamada cada vez que se crea una nueva generación, ya sea la primera o las siguientes generaciones y este calcula el porcentaje de  similitud que tiene el individuo creado con el reference para cada individuo de la última generación creada.
 
-### Selección:
+### [Selection](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L162)
 
-En este método se toma la última generación creada y se seleccionan a los dos individuos con el mayor fitness para enviarlos a la función de reproducción(). 
+En este método se toma la última generación creada y se seleccionan a los dos individuos con el mayor fitness para enviarlos a la función de [crossover](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L176). 
 
-### Reproducción:
+### [Crossover](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L176)
 
-Una vez la seleción() retornó a los dos individuos con mejor fitness, este empieza a aplicar una serie de "cortes" a los dos padres seleccionados para hacer 10 nuevos hijos a partir de los trozos cortados de los padres, de manera que los 10 hijos sean una mezcla de los dos padres en diferentes proporciones.
+Una vez el método de [selection](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L162) retornó a los dos individuos con mejor fitness, este empieza a aplicar una serie de "cortes" a los dos padres seleccionados para hacer 10 nuevos hijos a partir de los trozos cortados de los padres, de manera que los 10 hijos sean una mezcla de los dos padres en diferentes proporciones.
 
-### Mutación:
+### [Mutation](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L252)
 
-métodoDeMutación.
+El método de [mutación](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L252) utiliza la [QList](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L253) que almacena los colores presentes en la imagen procesada generado por el método de procesamiento de imagen, el [QVector](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L259) de cada individuo que representa su solución al segmento faltante, finalmente se utilizan dos QList : [una](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L263) que almacena el indice del pixel distinto respecto a la referencia en la solución del individuo y [otra](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L268) que almacena el indice de los pixeles mutados durante la ejecución del método.
+Para mejorar la efectividad de la mutación y encontrar la solución más optima al segmento faltante en pocas generaciones. El método de mutación modificará a todos los individuos de la generación que posean pixeles(colores) [distintos](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L112) a la referencia(solución ideal). Una vez obtiene al individuo que debe modificar, empieza a mutar aquellos pixeles que no coinciden con la solución ideal. De manera que un pixel repetirá el proceso de inversión (cambia su color con uno distinto a su actual) el color por el que cambiará será seleccionado de manera [aleatoria](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L264). Es importante agregar que la inversión solo será ejecutada por un color distinto su actual, además un mismo pixel no podrá mutar más de una vez en mismo individuo. Finalmente, al completar la mutación de todos los elementos pendientes se procede a [asignar](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L275) la nueva solución al individuo y se procede a mutar el siguiente individuo.
 
-Una vez se hace la creación inicial se le aplica fitness() para conocer cual fué el mejor individuo, una vez hecho esto se busca si la solución está o no (lo más probable es que no esté ya que están hechos de manera aleatoria), si la solución no está se llama a selección(), cuando seleccione los dos individuos este llama a reproducción(), este crea 10 nuevos individuos y luego se llama a mutación(), este muta a estos individuos descartando los peores genes y se vuelve a llamar a fitness() si no se encontró la solución se repite el ciclo a partir de selección() hasta encontrar la solución.
+Una vez se hace la creación inicial se le aplica [fitness](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L151) para conocer cual fué el mejor individuo, una vez hecho esto se busca si la solución está o no (lo más probable es que no esté ya que están hechos de manera aleatoria), si la solución no está se llama a [selection](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L162), cuando seleccione los dos individuos este llama a [crossover](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L176), este crea 10 nuevos individuos y luego se llama a [mutation](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L252), este muta a estos individuos descartando los peores genes y se vuelve a llamar a [fitness](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L151) si no se encontró la solución se repite el ciclo a partir de [selection](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/6a96598328b30549875e5ddda7ce96eb5a429f59/Image-Recovery/src/algorithm/genetic.cpp#L162) hasta encontrar la solución.
 El ciclo se puede apreciar mejor en el siguiente diagrama de flujo:
 
-![](https://cdn.discordapp.com/attachments/899795917249593354/908081569913241640/varios.png)
-
-
-Puede encontrar el algoritmo en la clase [genetic.cpp](https://github.com/KeynerG/Project-2-Image-Recovery-Rent-a-Car/blob/main/Image-Recovery/src/algorithm/genetic.cpp) en la sección de código del repositorio.
+![GeneticDiagram](https://cdn.discordapp.com/attachments/899795917249593354/908567517419675648/GeneticDiagram.png)
 
 ***
 
